@@ -55,6 +55,9 @@ import {
   NETWORK_NAME,
   RPC_URL,
 } from "@/constants/network";
+import { NotificationBanner } from "@/components/NotificationBanner";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { UI_STRINGS } from "@/constants/strings";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -169,7 +172,7 @@ function NetworkBadge() {
       : "bg-blue-900/50 border-blue-600/50 text-blue-300";
 
   const statusDot: Record<ReachStatus, string> = {
-    checking: "bg-yellow-400 animate-pulse",
+    checking: "bg-yellow-400 motion-safe:animate-pulse",
     reachable: "bg-green-400",
     unreachable: "bg-red-400",
   };
@@ -288,48 +291,68 @@ function ContractConfigError() {
 // ─── Progress bar ──────────────────────────────────────────────────────────────
 
 function ProgressBar() {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <div
       className="w-full mb-6 p-4 sm:p-5 bg-blue-900/20 border border-blue-600/40 rounded-lg"
       role="status"
-      aria-label="Transaction in progress"
+      aria-label={UI_STRINGS.progress.ariaLabel}
+      aria-live="polite"
     >
       <div className="flex justify-between items-center mb-3">
         <div className="flex items-center gap-2">
-          <svg
-            className="animate-spin h-5 w-5 text-blue-400"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <circle
-              className="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              strokeWidth="4"
-            />
-            <path
-              className="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8v8H4z"
-            />
-          </svg>
+          {prefersReducedMotion ? (
+            /* Static hourglass replaces spinner when motion is reduced */
+            <span
+              className="h-5 w-5 text-blue-400 text-base leading-none flex items-center justify-center"
+              aria-hidden="true"
+            >
+              ⏳
+            </span>
+          ) : (
+            <svg
+              className="animate-spin h-5 w-5 text-blue-400"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <circle
+                className="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                strokeWidth="4"
+              />
+              <path
+                className="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8v8H4z"
+              />
+            </svg>
+          )}
           <span className="text-sm font-medium text-blue-300">
-            Submitting transaction…
+            {UI_STRINGS.progress.submitting}
           </span>
         </div>
-        <span className="text-xs text-blue-200 animate-pulse">
-          Processing on blockchain
+        <span
+          className={`text-xs text-blue-200 ${prefersReducedMotion ? '' : 'animate-pulse'}`}
+        >
+          {UI_STRINGS.progress.processing}
         </span>
       </div>
       <div className="h-2 w-full bg-gray-700 rounded-full overflow-hidden shadow-inner">
-        <div className="h-full bg-gradient-to-r from-blue-400 via-blue-500 to-blue-400 rounded-full animate-progress" />
+        {prefersReducedMotion ? (
+          /* Static filled bar replaces animated progress bar */
+          <div className="h-full w-1/2 bg-blue-500 rounded-full" aria-hidden="true" />
+        ) : (
+          <div className="h-full bg-gradient-to-r from-blue-400 via-blue-500 to-blue-400 rounded-full animate-progress" aria-hidden="true" />
+        )}
       </div>
       <p className="mt-2 text-xs text-gray-300 text-center">
-        This may take 10-30 seconds. Keep the window open.
+        {UI_STRINGS.progress.patience}
       </p>
     </div>
   );
@@ -356,7 +379,7 @@ function SuccessCard({
           ✓
         </span>
         <p className="font-semibold text-green-300 text-base sm:text-lg">
-          Subscription created successfully!
+          {UI_STRINGS.success.heading}
         </p>
       </div>
 
@@ -413,7 +436,7 @@ function SuccessCard({
                    py-3 text-sm font-semibold transition-all duration-150 min-h-[48px] hover:shadow-lg
                    focus:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
       >
-        Create Another Subscription
+        {UI_STRINGS.success.createAnother}
       </button>
     </div>
   );
@@ -446,10 +469,10 @@ function ConfirmModal({
     >
       <div className="w-full max-w-md bg-gray-900 border border-gray-700 rounded-2xl shadow-2xl p-6 space-y-5 text-white">
         <h3 id="confirm-title" className="text-lg font-bold">
-          Confirm subscription
+          {UI_STRINGS.confirm.heading}
         </h3>
         <p className="text-sm text-gray-400">
-          Review the details before authorizing the on-chain transaction.
+          {UI_STRINGS.confirm.description}
         </p>
 
         <dl className="bg-gray-800/60 rounded-lg divide-y divide-gray-700 text-sm">
@@ -473,13 +496,13 @@ function ConfirmModal({
             onClick={onCancel}
             className="flex-1 rounded-lg border border-gray-600 bg-gray-800/50 text-gray-300 hover:bg-gray-700 active:bg-gray-800 py-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-500"
           >
-            Go Back
+            {UI_STRINGS.confirm.goBack}
           </button>
           <button
             onClick={onConfirm}
             className="flex-1 rounded-lg bg-blue-600 hover:bg-blue-500 active:bg-blue-700 py-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
           >
-            Confirm & Authorize
+            {UI_STRINGS.confirm.confirm}
           </button>
         </div>
       </div>
@@ -708,7 +731,8 @@ function ErrorCard({
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function SubscriptionForm() {
-  const { publicKey } = useWallet();
+  const { publicKey, freighterInstalled, isCheckingFreighter } = useWallet();
+  const prefersReducedMotion = useReducedMotion();
 
   // Guard: must have a valid contract address before rendering the form
   if (!CONTRACT_ID) return <ContractConfigError />;
@@ -808,7 +832,7 @@ export default function SubscriptionForm() {
         />
       )}
       <div className="flex items-center justify-between mb-2 gap-3">
-        <h2 className="text-2xl sm:text-3xl font-bold">Create Subscription</h2>
+        <h2 className="text-2xl sm:text-3xl font-bold">{UI_STRINGS.form.heading}</h2>
         <span
           aria-label={publicKey ? "Wallet connected" : "Wallet disconnected"}
           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold shrink-0 ${
@@ -825,37 +849,28 @@ export default function SubscriptionForm() {
         </span>
       </div>
       <p className="text-gray-400 text-sm mb-5 leading-relaxed">
-        Authorize a recurring on-chain payment using your Freighter wallet.
+        {UI_STRINGS.form.description}
       </p>
 
       {/* Freighter not installed warning (Issue #110) */}
       {!isCheckingFreighter && !freighterInstalled && (
-        <div
-          role="alert"
-          className="mb-5 rounded-lg bg-yellow-900/30 border border-yellow-600/50 p-4"
+        <NotificationBanner
+          severity="warning"
+          title="Freighter wallet not detected"
+          className="mb-5"
         >
-          <div className="flex items-start gap-3">
-            <span className="text-2xl flex-shrink-0" aria-hidden="true">
-              ⚠️
-            </span>
-            <div className="flex-1">
-              <p className="font-semibold text-yellow-300 mb-2">
-                Freighter wallet not detected
-              </p>
-              <p className="text-sm text-gray-300 mb-3">
-                Install the Freighter browser extension to create subscriptions.
-              </p>
-              <a
-                href="https://www.freighter.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block px-4 py-2 bg-yellow-600 hover:bg-yellow-500 text-white text-xs font-semibold rounded-lg transition-colors"
-              >
-                Install Freighter
-              </a>
-            </div>
-          </div>
-        </div>
+          <p className="mb-3">
+            Install the Freighter browser extension to create subscriptions.
+          </p>
+          <a
+            href="https://www.freighter.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block px-4 py-2 bg-yellow-600 hover:bg-yellow-500 text-white text-xs font-semibold rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
+          >
+            Install Freighter
+          </a>
+        </NotificationBanner>
       )}
 
       {/* Contract ID with copy button */}
@@ -1076,7 +1091,7 @@ export default function SubscriptionForm() {
                 className="mb-3 text-xs text-yellow-400 font-medium"
                 role="status"
               >
-                Connect your Freighter wallet to enable submission.
+                {UI_STRINGS.form.walletHint}
               </p>
             )}
             <button
@@ -1091,29 +1106,33 @@ export default function SubscriptionForm() {
                          focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
             >
               {isSubmitting && (
-                <svg
-                  className="animate-spin h-5 w-5 text-white"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8v8H4z"
-                  />
-                </svg>
+                prefersReducedMotion ? (
+                  <span className="text-sm" aria-hidden="true">⏳</span>
+                ) : (
+                  <svg
+                    className="animate-spin h-5 w-5 text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8v8H4z"
+                    />
+                  </svg>
+                )
               )}
-              {isSubmitting ? "Submitting…" : "Authorize Subscription"}
+              {isSubmitting ? UI_STRINGS.form.submitBusy : UI_STRINGS.form.submitIdle}
             </button>
           </div>
         </form>
